@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<!-- التصميم والواجهة التفاعلية: Khadija Ali Mursal | © 2026 -->
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>دفتر الأذكار اليومي (30 يوم)</title>
+<style>
+  :root {
+    --primary: #6b1d28;
+    --primary-light: #f4e6e8;
+    --bg: #faf6f6;
+    --card: #ffffff;
+    --text: #2b181b;
+    --muted: #75555a;
+    --border: #e3cfd2;
+    --done-bg: #f6ecee;
+    --accent: #8b2635;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+  .app-header {
+    background-color: var(--primary);
+    color: #fff;
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .app-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .overall-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .day-selector-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.12);
+    padding: 6px;
+    border-radius: 12px;
+  }
+  .nav-btn {
+    background: #fff;
+    color: var(--primary);
+    border: none;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .nav-btn:disabled {
+    opacity: 0.4;
+  }
+  .day-select {
+    flex: 1;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: center;
+    background: #fff;
+    padding: 0 8px;
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .status-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .date-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .date-label {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .date-input {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: #fcf9f9;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--primary);
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: var(--primary-light);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.25s ease;
+    border-radius: 10px;
+  }
+  .days-strip {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 4px 2px 10px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .days-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .day-chip {
+    flex: 0 0 auto;
+    min-width: 40px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .day-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .day-chip.completed::after {
+    content: "✓";
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.65rem;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .zekr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zekr-item {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    user-select: none;
+  }
+  .zekr-item.checked {
+    background: var(--done-bg);
+    border-color: #cfa4aa;
+  }
+  .check-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 2px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #fff;
+    color: transparent;
+    font-size: 1.1rem;
+    font-weight: bold;
+    transition: all 0.18s ease;
+  }
+  .zekr-item.checked .check-circle {
+    background: var(--primary);
+    color: #fff;
+  }
+  .zekr-content {
+    flex: 1;
+  }
+  .zekr-text {
+    font-size: 0.98rem;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .zekr-item.checked .zekr-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .zekr-count {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  .zekr-item.checked .zekr-count {
+    background: #ebd5d8;
+  }
+  .notes-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .notes-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .notes-area {
+    width: 100%;
+    min-height: 75px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    resize: vertical;
+    background: #fcf9f9;
+    color: var(--text);
+  }
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn-secondary {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    border: 1px solid #6b1d28;
+    background: #fff;
+    color: #6b1d28;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .save-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .design-credit {
+    margin-top: 18px;
+    padding: 12px 14px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  .design-credit strong {
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .credit-sub {
+    font-size: 0.75rem;
+    opacity: 0.9;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-top">
+    <h1 class="app-title">دفتر الأذكار اليومي</h1>
+    <span class="overall-badge" id="overallBadge">0 / 30 يوم مكتمل</span>
+  </div>
+  <div class="day-selector-wrap">
+    <button class="nav-btn" id="prevDayBtn" aria-label="اليوم السابق">&#8250;</button>
+    <select class="day-select" id="daySelect"></select>
+    <button class="nav-btn" id="nextDayBtn" aria-label="اليوم التالي">&#8249;</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="days-strip" id="daysStrip"></div>
+
+  <div class="status-card">
+    <div class="date-row">
+      <span class="date-label">تاريخ اليوم:</span>
+      <input type="date" class="date-input" id="dayDateInput">
+    </div>
+    <div class="progress-info">
+      <span id="progressText">أنجزتِ 0 من 19</span>
+      <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+  </div>
+
+  <div class="zekr-list" id="zekrList"></div>
+
+  <div class="notes-card">
+    <label class="notes-label" for="dayNotes">ملاحظات أو دعاء اليوم:</label>
+    <textarea class="notes-area" id="dayNotes" placeholder="اكتبي ملاحظاتكِ أو دعاءكِ لهذا اليوم..."></textarea>
+  </div>
+
+  <div class="actions-row">
+    <button class="btn-primary" id="checkAllBtn">تحديد الكل ✓</button>
+    <button class="btn-secondary" id="resetDayBtn">تصفير هذا اليوم</button>
+  </div>
+  <div class="save-hint">يتم حفظ جميع العلامات والملاحظات تلقائياً على جهازكِ</div>
+  <footer class="design-credit" aria-label="حقوق التصميم">
+    <div>تصميم وتنفيذ الواجهة: <strong>Khadija Ali Mursal</strong></div>
+    <div class="credit-sub">© 2026 جميع الحقوق محفوظة للتصميم والواجهة التفاعلية</div>
+  </footer>
+</div>
+
+<script>
+  const AZKAR = [
+    {"id": 1, "text": "الاستغفار", "count": "3000"},
+    {"id": 2, "text": "الصلاة على النبي ﷺ", "count": "3000"},
+    {"id": 3, "text": "سبحان الله", "count": "200"},
+    {"id": 4, "text": "الحمد لله", "count": "200"},
+    {"id": 5, "text": "الله أكبر", "count": "200"},
+    {"id": 6, "text": "لا إله إلا الله", "count": "200"},
+    {"id": 7, "text": "سبحان الله وبحمده، سبحان الله العظيم", "count": "200"},
+    {"id": 8, "text": "الحوقلة (لا حول ولا قوة إلا بالله)", "count": "500"},
+    {"id": 9, "text": "تاج الذكر (لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير)", "count": "500"},
+    {"id": 10, "text": "دعاء يونس (لا إله إلا أنت سبحانك إني كنت من الظالمين)", "count": "100"},
+    {"id": 11, "text": "دعاء موسى (رب إني لما أنزلت إليّ من خير فقير)", "count": "100"},
+    {"id": 12, "text": "ربي إني مغلوب فانتصر", "count": "100"},
+    {"id": 13, "text": "اللهم يا مقلب القلوب ثبت قلبي على دينك", "count": "100"},
+    {"id": 14, "text": "اللهم أعني على ذكرك وشكرك وحسن عبادتك", "count": "100"},
+    {"id": 15, "text": "اللهم إني مسني الضر وأنت أرحم الراحمين", "count": "100"},
+    {"id": 16, "text": "اللهم ارحم ضعفي وقلة حيلتي وهواني على الناس", "count": "100"},
+    {"id": 17, "text": "اللهم إنك عفو كريم تحب العفو فاعفُ عني", "count": "100"},
+    {"id": 18, "text": "اللهم اغفر لي ذنبي كله دقه وجله، أوله وآخره، علانيته وسره، ما علمت منه وما لم أعلم", "count": "100"},
+    {"id": 19, "text": "قل رب أعوذ بك من همزات الشياطين وأعوذ بك رب أن يحضرون", "count": "100"}
+  ];
+  const TOTAL_DAYS = 30;
+  const STORAGE_KEY = 'daftar_azkar_30_days_v1';
+
+  let currentDay = 1;
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function getDayData(day) {
+    if (!state[day]) {
+      state[day] = { checked: {}, date: '', notes: '' };
+    }
+    return state[day];
+  }
+
+  function isDayComplete(day) {
+    const d = state[day];
+    if (!d || !d.checked) return false;
+    return AZKAR.every(item => !!d.checked[item.id]);
+  }
+
+  function initSelectAndStrip() {
+    const select = document.getElementById('daySelect');
+    const strip = document.getElementById('daysStrip');
+    select.innerHTML = '';
+    strip.innerHTML = '';
+
+    for (let d = 1; d <= TOTAL_DAYS; d++) {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = 'اليوم ' + d + ' من 30';
+      select.appendChild(opt);
+
+      const chip = document.createElement('div');
+      chip.className = 'day-chip';
+      chip.id = 'chip-' + d;
+      chip.textContent = d;
+      chip.onclick = () => { currentDay = d; render(); };
+      strip.appendChild(chip);
+    }
+
+    select.onchange = (e) => {
+      currentDay = parseInt(e.target.value, 10);
+      render();
+    };
+  }
+
+  function render() {
+    document.getElementById('daySelect').value = currentDay;
+    document.getElementById('prevDayBtn').disabled = (currentDay <= 1);
+    document.getElementById('nextDayBtn').disabled = (currentDay >= TOTAL_DAYS);
+
+    let completedDays = 0;
+    for (let d = 1; d <= TOTAL_DAYS; d++) {
+      const chip = document.getElementById('chip-' + d);
+      const complete = isDayComplete(d);
+      if (complete) completedDays++;
+      chip.className = 'day-chip' + (d === currentDay ? ' active' : '') + (complete ? ' completed' : '');
+    }
+    document.getElementById('overallBadge').textContent = completedDays + ' / ' + TOTAL_DAYS + ' يوم مكتمل';
+
+    const activeChip = document.getElementById('chip-' + currentDay);
+    if (activeChip) {
+      activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    const dayData = getDayData(currentDay);
+    document.getElementById('dayDateInput').value = dayData.date || '';
+    document.getElementById('dayNotes').value = dayData.notes || '';
+
+    const listEl = document.getElementById('zekrList');
+    listEl.innerHTML = '';
+
+    let doneCount = 0;
+    AZKAR.forEach(item => {
+      const isChecked = !!dayData.checked[item.id];
+      if (isChecked) doneCount++;
+
+      const row = document.createElement('div');
+      row.className = 'zekr-item' + (isChecked ? ' checked' : '');
+      row.onclick = () => {
+        dayData.checked[item.id] = !dayData.checked[item.id];
+        saveState();
+        render();
+      };
+
+      row.innerHTML = `
+        <div class="check-circle">${isChecked ? '✓' : ''}</div>
+        <div class="zekr-content">
+          <div class="zekr-text">${item.text}</div>
+        </div>
+        <div class="zekr-count">${item.count}</div>
+      `;
+      listEl.appendChild(row);
+    });
+
+    const pct = Math.round((doneCount / AZKAR.length) * 100);
+    document.getElementById('progressText').textContent = 'أنجزتِ ' + doneCount + ' من ' + AZKAR.length;
+    document.getElementById('progressPercent').textContent = pct + '%';
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  document.getElementById('prevDayBtn').onclick = () => {
+    if (currentDay > 1) { currentDay--; render(); }
+  };
+  document.getElementById('nextDayBtn').onclick = () => {
+    if (currentDay < TOTAL_DAYS) { currentDay++; render(); }
+  };
+  document.getElementById('dayDateInput').onchange = (e) => {
+    getDayData(currentDay).date = e.target.value;
+    saveState();
+  };
+  document.getElementById('dayNotes').oninput = (e) => {
+    getDayData(currentDay).notes = e.target.value;
+    saveState();
+  };
+  document.getElementById('checkAllBtn').onclick = () => {
+    const dayData = getDayData(currentDay);
+    AZKAR.forEach(item => { dayData.checked[item.id] = true; });
+    saveState();
+    render();
+  };
+  document.getElementById('resetDayBtn').onclick = () => {
+    if (confirm('هل تريدين تصفير جميع علامات اليوم ' + currentDay + '؟')) {
+      state[currentDay] = { checked: {}, date: '', notes: '' };
+      saveState();
+      render();
+    }
+  };
+
+  initSelectAndStrip();
+  render();
+</script>
+</body>
+</html>
