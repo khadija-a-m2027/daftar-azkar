@@ -59,40 +59,44 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .check-item {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       display: flex;
       align-items: center;
       gap: 8px;
       font-weight: 700;
       cursor: pointer;
     }
-    .check-item input {
+    .check-item input,
+    .row-check {
       width: 18px;
       height: 18px;
       accent-color: var(--main);
       cursor: pointer;
+      flex-shrink: 0;
     }
     .row {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 12px;
+      padding: 12px;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      cursor: pointer;
+      user-select: none;
     }
-    .right {
+    .row-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
     .target {
       background: var(--soft);
@@ -101,15 +105,7 @@
       padding: 4px 10px;
       border-radius: 8px;
       font-size: 0.9rem;
-    }
-    .add-btn {
-      background: var(--main);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-weight: 700;
-      cursor: pointer;
+      flex-shrink: 0;
     }
     .reset-btn {
       width: 100%;
@@ -171,8 +167,12 @@
       const days = {};
       for (let d = 1; d <= 30; d++) {
         const counts = {};
-        AZKAR.forEach(a => counts[a.id] = 0);
-        days[d] = { morning: false, evening: false, counts };
+        const done = {};
+        AZKAR.forEach(a => {
+          counts[a.id] = 0;
+          done[a.id] = false;
+        });
+        days[d] = { morning: false, evening: false, counts, done };
       }
       return { currentDay: 1, days };
     }
@@ -200,6 +200,8 @@
     function render() {
       const d = state.currentDay;
       const day = state.days[d];
+      day.counts = day.counts || {};
+      day.done = day.done || {};
 
       document.getElementById("headerTitle").textContent = `دفتر الأذكار — اليوم ${d}`;
 
@@ -228,41 +230,55 @@
       const list = document.getElementById("list");
       list.innerHTML = "";
       AZKAR.forEach(item => {
-        const cur = Math.min(day.counts?.[item.id] || 0, item.target);
+        const cur = Math.min(day.counts[item.id] || 0, item.target);
+        const isChecked = Boolean(day.done[item.id]);
 
         const row = document.createElement("div");
         row.className = "row";
 
+        const left = document.createElement("div");
+        left.className = "row-left";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "row-check";
+        cb.checked = isChecked;
+        cb.onclick = (e) => e.stopPropagation();
+        cb.onchange = () => {
+          day.done[item.id] = cb.checked;
+          saveData();
+        };
+
         const name = document.createElement("span");
         name.textContent = item.name;
 
-        const right = document.createElement("div");
-        right.className = "right";
+        left.append(cb, name);
 
         const target = document.createElement("span");
         target.className = "target";
         target.textContent = `${cur} / ${item.target}`;
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "add-btn";
-        btn.textContent = "+100";
-        btn.onclick = () => {
-          day.counts[item.id] = Math.min((day.counts[item.id] || 0) + 100, item.target);
+        row.onclick = () => {
+          const next = Math.min((day.counts[item.id] || 0) + 1, item.target);
+          day.counts[item.id] = next;
+          if (next >= item.target) day.done[item.id] = true;
           saveData();
           render();
         };
 
-        right.append(target, btn);
-        row.append(name, right);
+        row.append(left, target);
         list.appendChild(row);
       });
     }
 
     document.getElementById("resetDay").onclick = () => {
       const counts = {};
-      AZKAR.forEach(a => counts[a.id] = 0);
-      state.days[state.currentDay] = { morning: false, evening: false, counts };
+      const done = {};
+      AZKAR.forEach(a => {
+        counts[a.id] = 0;
+        done[a.id] = false;
+      });
+      state.days[state.currentDay] = { morning: false, evening: false, counts, done };
       saveData();
       render();
     };
